@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "CryptoVista"
+version = "1.0.0"
+id = "artifacts/cryptovista"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25500
+
+[services.development]
+run = "pnpm --filter @workspace/cryptovista run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cryptovista", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/cryptovista/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25500"
+BASE_PATH = "/"

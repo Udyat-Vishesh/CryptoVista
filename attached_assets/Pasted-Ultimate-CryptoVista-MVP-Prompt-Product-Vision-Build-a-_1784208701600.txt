@@ -1,0 +1,887 @@
+Ultimate CryptoVista MVP Prompt
+Product Vision
+
+Build a premium, production-quality cryptocurrency analytics and portfolio intelligence platform called CryptoVista.
+
+CryptoVista should combine the best features from:
+
+CoinDCX
+CoinMarketCap
+TradingView
+Binance
+Coinbase
+Glassnode
+Token Terminal
+Messari
+ChatGPT
+
+without copying their UI.
+
+The application should look like something a funded fintech startup would launch.
+
+Everything should feel polished, modern, responsive and incredibly smooth.
+
+Design Language
+
+Create a premium SaaS experience.
+
+Style:
+
+Corporate
+Professional
+Modern
+Minimalistic
+Fintech
+Glassmorphism where appropriate
+Smooth micro animations
+Excellent spacing
+Premium typography
+Rounded cards
+Soft shadows
+Beautiful gradients used sparingly
+Clean information hierarchy
+
+The UI should immediately communicate trust.
+
+Tech Stack
+
+Use
+
+Next.js 15
+React
+TypeScript
+TailwindCSS
+Framer Motion
+TradingView Lightweight Charts (preferred)
+TradingView Widgets
+React Query
+Zustand
+Lucide Icons
+CoinGecko API
+CryptoCompare API (fallback)
+Chart.js or Recharts for analytics
+OpenAI API placeholder for AI assistant
+Theme
+
+Implement full theme support.
+
+Dark Mode
+
+Light Mode
+
+Remember user preference.
+
+Theme transition animation.
+
+Responsive
+
+Perfect responsiveness on
+
+Desktop
+
+Laptop
+
+Tablet
+
+Phone
+
+Landscape tablets
+
+Everything should scale beautifully.
+
+Navigation
+
+Sticky navbar
+
+Logo
+
+CryptoVista
+
+Search
+
+Markets
+
+Portfolio
+
+Compare
+
+Watchlist
+
+AI Assistant
+
+News
+
+Glossary
+
+Settings
+
+Theme Toggle
+
+Notifications
+
+Profile
+
+Landing Page
+
+Beautiful Hero
+
+Animated background
+
+Floating crypto icons
+
+Headline
+
+Professional Crypto Intelligence
+
+Subtitle
+
+Track markets, analyze investments, understand risk, and make smarter financial decisions.
+
+Buttons
+
+Explore Markets
+
+Create Portfolio
+
+Learn Crypto
+
+Dashboard Widgets
+
+Global Market Cap
+
+24h Volume
+
+BTC Dominance
+
+ETH Dominance
+
+Fear & Greed Index
+
+Trending Coins
+
+Top Gainers
+
+Top Losers
+
+Recently Added
+
+Most Visited
+
+Live Gas Fees (placeholder)
+
+Trending Section
+
+Modern horizontal cards.
+
+Each card includes
+
+Logo
+
+Price
+
+Ticker
+
+Market Cap
+
+24H %
+
+Mini Sparkline
+
+Hover animations
+
+Favorite Button
+
+Quick View
+
+Search
+
+Powerful search.
+
+Search by
+
+Coin Name
+
+Ticker
+
+Category
+
+Blockchain
+
+Instant suggestions.
+
+Keyboard shortcuts.
+
+Markets Page
+
+Professional table.
+
+Columns
+
+Coin
+
+Price
+
+1H
+
+24H
+
+7D
+
+30D
+
+Volume
+
+Liquidity
+
+Market Cap
+
+Circulating Supply
+
+Watchlist
+
+Actions
+
+Sorting
+
+Pagination
+
+Filters
+
+Top 100
+
+Top 500
+
+Trending
+
+Layer 1
+
+Layer 2
+
+AI
+
+Gaming
+
+DeFi
+
+NFT
+
+Stablecoins
+
+RWA
+
+Meme Coins
+
+Privacy Coins
+
+Recently Listed
+
+Coin Details Page
+
+Every cryptocurrency opens its own page.
+
+Hero
+
+Logo
+
+Name
+
+Ticker
+
+Current Price
+
+Price Change
+
+Rank
+
+Buttons
+
+Watchlist
+
+Buy (dummy)
+
+Sell (dummy)
+
+Share
+
+Compare
+
+Interactive Trading Chart
+
+This should be one of the most advanced parts of the project.
+
+Use TradingView Lightweight Charts.
+
+Include
+
+Candlestick
+
+Line
+
+Area
+
+Bars
+
+Volume
+
+Moving Averages
+
+EMA
+
+SMA
+
+RSI
+
+MACD
+
+Bollinger Bands
+
+VWAP
+
+Timeframes
+
+1m
+
+5m
+
+15m
+
+30m
+
+1H
+
+4H
+
+1D
+
+1W
+
+1M
+
+YTD
+
+ALL
+
+Crosshair
+
+Zoom
+
+Pan
+
+Fullscreen
+
+Export Image
+
+Download CSV
+
+Reset Chart
+
+Sync Cursor
+
+Auto Scale
+
+Price Markers
+
+OHLC Tooltip
+
+Chart Drawing & Annotation Tools
+
+Allow users to interact with the chart similar to TradingView.
+
+Include:
+
+Trend Line
+Horizontal Line
+Vertical Line
+Ray Line
+Arrow
+Rectangle
+Circle
+Fibonacci Retracement (optional placeholder)
+Text Notes
+Price Labels
+Buy Marker
+Sell Marker
+Highlight Zones
+Freehand Drawing
+Measurement Tool
+Undo / Redo
+Clear Drawings
+Save Layout (local storage)
+Load Saved Layout
+Export Annotated Chart as PNG
+
+Store annotations locally so they persist between sessions.
+
+AI Market Insights
+
+Generate AI summaries.
+
+Examples
+
+Bullish
+
+Bearish
+
+Neutral
+
+Confidence
+
+Risk Score
+
+Support
+
+Resistance
+
+Momentum
+
+Trend
+
+Volume Analysis
+
+Volatility
+
+Suggested Action
+
+Hold
+
+Buy
+
+Take Profit
+
+Wait
+
+Mock logic acceptable.
+
+Technical Analysis Panel
+
+Automatically display
+
+RSI
+
+MACD
+
+Moving Average
+
+EMA
+
+SMA
+
+ADX
+
+ATR
+
+Stochastic RSI
+
+Trend Strength
+
+Signal
+
+Bullish
+
+Bearish
+
+Neutral
+
+Fundamental Analysis
+
+Market Cap
+
+FDV
+
+Volume
+
+Liquidity
+
+Circulating Supply
+
+Total Supply
+
+Max Supply
+
+Developer Activity
+
+GitHub Activity (placeholder)
+
+Social Sentiment
+
+Whale Transactions (placeholder)
+
+News
+
+Latest News
+
+Categories
+
+Bitcoin
+
+Ethereum
+
+Altcoins
+
+Regulation
+
+Web3
+
+AI
+
+Layer 2
+
+Search News
+
+Bookmark News
+
+Share News
+
+Portfolio
+
+User creates custom portfolio.
+
+Features
+
+Add Coin
+
+Edit
+
+Delete
+
+Bulk Import
+
+Notes
+
+Tags
+
+Purchase Date
+
+Purchase Price
+
+Quantity
+
+Fees
+
+Average Cost
+
+Portfolio Dashboard
+
+Total Value
+
+Today's Profit
+
+Overall Profit
+
+Unrealized P&L
+
+Realized P&L (placeholder)
+
+Allocation
+
+Cash Position
+
+Risk
+
+Performance
+
+Net Worth
+
+Portfolio Charts
+
+Portfolio Growth
+
+Allocation Pie
+
+Performance Line
+
+Profit Distribution
+
+Sector Allocation
+
+Daily Returns
+
+Monthly Returns
+
+Risk Heatmap
+
+Asset Correlation Matrix
+
+Diversification Chart
+
+Portfolio Intelligence
+
+Risk Score
+
+Diversification Score
+
+Concentration Score
+
+Largest Holding
+
+Best Performer
+
+Worst Performer
+
+Expected Return
+
+Volatility
+
+Sharpe Ratio (placeholder)
+
+Suggestions
+
+DCA Calculator
+
+Calculate
+
+Weekly
+
+Monthly
+
+Yearly
+
+Projected Growth
+
+Average Cost
+
+Total Investment
+
+Current Value
+
+Profit
+
+Coin Comparison
+
+Compare two or more cryptocurrencies.
+
+Charts
+
+Performance
+
+Market Cap
+
+Supply
+
+Volume
+
+ATH
+
+ATL
+
+Developer Activity
+
+Community
+
+Side-by-side comparison.
+
+Watchlist
+
+Favorite Coins
+
+Performance
+
+Alerts
+
+Quick Analysis
+
+Alerts
+
+Create Alerts
+
+Price Above
+
+Price Below
+
+RSI Above
+
+RSI Below
+
+Volume Spike
+
+Portfolio Gain
+
+Portfolio Loss
+
+Mock notifications acceptable.
+
+AI Assistant
+
+Professional chat interface.
+
+Can answer
+
+Explain Bitcoin
+
+Compare Coins
+
+Analyze Portfolio
+
+Explain RSI
+
+Crypto Basics
+
+Market Summary
+
+Investment Tips
+
+Beginner Guides
+
+Portfolio Review
+
+Risk Analysis
+
+Future Outlook
+
+Suggested prompts.
+
+Conversation history.
+
+Daily AI Briefing
+
+Generate
+
+Morning Brief
+
+Evening Recap
+
+Top Movers
+
+Biggest News
+
+Market Sentiment
+
+Watchlist Suggestions
+
+Fear & Greed
+
+Beautiful gauge.
+
+Animated.
+
+History graph.
+
+Crypto Glossary
+
+Searchable glossary.
+
+100+ crypto terms.
+
+Examples
+
+Blockchain
+
+Hash Rate
+
+Liquidity
+
+Mining
+
+Gas Fees
+
+DAO
+
+TVL
+
+DEX
+
+CEX
+
+Layer 2
+
+Learning Center
+
+Beginner
+
+Intermediate
+
+Advanced
+
+Short lessons.
+
+Infographics.
+
+Settings
+
+Currency
+
+USD
+
+INR
+
+EUR
+
+GBP
+
+Theme
+
+Notifications
+
+Language
+
+Chart Preferences
+
+Accessibility
+
+Footer
+
+Professional footer.
+
+Resources
+
+Privacy
+
+Terms
+
+API
+
+Support
+
+GitHub
+
+LinkedIn
+
+Twitter
+
+Animations
+
+Framer Motion.
+
+Page transitions.
+
+Hover lift.
+
+Card animations.
+
+Skeleton loading.
+
+Stagger effects.
+
+Smooth chart loading.
+
+No excessive animations.
+
+Accessibility
+
+Keyboard shortcuts
+
+Screen reader support
+
+ARIA
+
+High contrast
+
+Scalable fonts
+
+Performance
+
+Lazy loading
+
+Code splitting
+
+Image optimization
+
+API caching
+
+Virtualized tables
+
+Optimized charts
+
+Folder Structure
+
+Use a clean enterprise architecture with reusable components, hooks, services, utilities, feature folders, shared UI components, and strong TypeScript typing.

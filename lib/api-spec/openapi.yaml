@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CryptoVista API - crypto analytics and portfolio intelligence
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: market
+    description: Market data operations
+  - name: coins
+    description: Coin data operations
+  - name: portfolio
+    description: Portfolio management
+  - name: watchlist
+    description: Watchlist management
+  - name: insights
+    description: AI insights and analysis
+  - name: news
+    description: Crypto news
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,381 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /market/global:
+    get:
+      operationId: getGlobalMarket
+      tags: [market]
+      summary: Get global market stats
+      responses:
+        "200":
+          description: Global market data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalMarket"
+
+  /market/trending:
+    get:
+      operationId: getTrending
+      tags: [market]
+      summary: Get trending coins
+      responses:
+        "200":
+          description: Trending coins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendingCoin"
+
+  /market/fear-greed:
+    get:
+      operationId: getFearGreed
+      tags: [market]
+      summary: Get Fear & Greed index
+      responses:
+        "200":
+          description: Fear and Greed index
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FearGreed"
+
+  /coins/markets:
+    get:
+      operationId: getCoinsMarkets
+      tags: [coins]
+      summary: Get coins market data with prices, market cap, etc.
+      parameters:
+        - name: vs_currency
+          in: query
+          schema:
+            type: string
+            default: usd
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 100
+        - name: category
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: order
+          in: query
+          schema:
+            type: string
+            default: market_cap_desc
+        - name: sparkline
+          in: query
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: Market data for coins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CoinMarket"
+
+  /coins/search:
+    get:
+      operationId: searchCoins
+      tags: [coins]
+      summary: Search for coins by name or ticker
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CoinSearchResult"
+
+  /coins/top-gainers-losers:
+    get:
+      operationId: getTopGainersLosers
+      tags: [coins]
+      summary: Get top gainers and losers
+      parameters:
+        - name: vs_currency
+          in: query
+          schema:
+            type: string
+            default: usd
+      responses:
+        "200":
+          description: Top gainers and losers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GainersLosers"
+
+  /coins/{id}:
+    get:
+      operationId: getCoin
+      tags: [coins]
+      summary: Get detailed coin data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Coin details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoinDetail"
+        "404":
+          description: Coin not found
+
+  /coins/{id}/history/{days}:
+    get:
+      operationId: getCoinHistory
+      tags: [coins]
+      summary: Get historical price data for a coin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: days
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Historical price data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoinHistory"
+
+  /coins/{id}/ohlc/{days}:
+    get:
+      operationId: getCoinOhlc
+      tags: [coins]
+      summary: Get OHLC candlestick data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: days
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OHLC data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OhlcCandle"
+
+  /portfolio/holdings:
+    get:
+      operationId: getHoldings
+      tags: [portfolio]
+      summary: Get all portfolio holdings
+      responses:
+        "200":
+          description: List of holdings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Holding"
+    post:
+      operationId: createHolding
+      tags: [portfolio]
+      summary: Add a holding to portfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HoldingInput"
+      responses:
+        "201":
+          description: Created holding
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holding"
+
+  /portfolio/holdings/{id}:
+    put:
+      operationId: updateHolding
+      tags: [portfolio]
+      summary: Update a portfolio holding
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HoldingUpdate"
+      responses:
+        "200":
+          description: Updated holding
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holding"
+        "404":
+          description: Holding not found
+    delete:
+      operationId: deleteHolding
+      tags: [portfolio]
+      summary: Delete a portfolio holding
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted successfully
+        "404":
+          description: Holding not found
+
+  /portfolio/summary:
+    get:
+      operationId: getPortfolioSummary
+      tags: [portfolio]
+      summary: Get portfolio performance summary with live prices
+      responses:
+        "200":
+          description: Portfolio summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSummary"
+
+  /watchlist:
+    get:
+      operationId: getWatchlist
+      tags: [watchlist]
+      summary: Get all watchlist entries
+      responses:
+        "200":
+          description: Watchlist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WatchlistItem"
+    post:
+      operationId: addToWatchlist
+      tags: [watchlist]
+      summary: Add coin to watchlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WatchlistInput"
+      responses:
+        "201":
+          description: Added to watchlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchlistItem"
+
+  /watchlist/{coinId}:
+    delete:
+      operationId: removeFromWatchlist
+      tags: [watchlist]
+      summary: Remove coin from watchlist
+      parameters:
+        - name: coinId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed successfully
+
+  /insights/{coinId}:
+    get:
+      operationId: getCoinInsights
+      tags: [insights]
+      summary: Get AI market insights for a coin
+      parameters:
+        - name: coinId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: AI insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoinInsights"
+
+  /news:
+    get:
+      operationId: getNews
+      tags: [news]
+      summary: Get latest crypto news
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: q
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: News articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsArticle"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +420,680 @@ components:
       required:
         - status
 
+    GlobalMarket:
+      type: object
+      properties:
+        total_market_cap_usd:
+          type: number
+        total_volume_usd:
+          type: number
+        btc_dominance:
+          type: number
+        eth_dominance:
+          type: number
+        market_cap_change_percentage_24h:
+          type: number
+        active_cryptocurrencies:
+          type: integer
+      required:
+        - total_market_cap_usd
+        - total_volume_usd
+        - btc_dominance
+        - eth_dominance
+        - market_cap_change_percentage_24h
+        - active_cryptocurrencies
+
+    TrendingCoin:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+        market_cap_rank:
+          type: ["integer", "null"]
+        thumb:
+          type: string
+        price_btc:
+          type: number
+        price_change_percentage_24h:
+          type: ["number", "null"]
+        current_price_usd:
+          type: ["number", "null"]
+      required:
+        - id
+        - name
+        - symbol
+        - thumb
+        - price_btc
+
+    FearGreed:
+      type: object
+      properties:
+        value:
+          type: integer
+        value_classification:
+          type: string
+        timestamp:
+          type: string
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              value:
+                type: integer
+              value_classification:
+                type: string
+              timestamp:
+                type: string
+            required:
+              - value
+              - value_classification
+              - timestamp
+      required:
+        - value
+        - value_classification
+        - timestamp
+        - history
+
+    CoinMarket:
+      type: object
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        name:
+          type: string
+        image:
+          type: string
+        current_price:
+          type: ["number", "null"]
+        market_cap:
+          type: ["number", "null"]
+        market_cap_rank:
+          type: ["integer", "null"]
+        fully_diluted_valuation:
+          type: ["number", "null"]
+        total_volume:
+          type: ["number", "null"]
+        high_24h:
+          type: ["number", "null"]
+        low_24h:
+          type: ["number", "null"]
+        price_change_24h:
+          type: ["number", "null"]
+        price_change_percentage_24h:
+          type: ["number", "null"]
+        price_change_percentage_1h_in_currency:
+          type: ["number", "null"]
+        price_change_percentage_7d_in_currency:
+          type: ["number", "null"]
+        price_change_percentage_30d_in_currency:
+          type: ["number", "null"]
+        circulating_supply:
+          type: ["number", "null"]
+        total_supply:
+          type: ["number", "null"]
+        max_supply:
+          type: ["number", "null"]
+        ath:
+          type: ["number", "null"]
+        ath_change_percentage:
+          type: ["number", "null"]
+        atl:
+          type: ["number", "null"]
+        atl_change_percentage:
+          type: ["number", "null"]
+        sparkline_in_7d:
+          type: ["object", "null"]
+          properties:
+            price:
+              type: array
+              items:
+                type: number
+      required:
+        - id
+        - symbol
+        - name
+        - image
+
+    CoinSearchResult:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+        thumb:
+          type: string
+        market_cap_rank:
+          type: ["integer", "null"]
+      required:
+        - id
+        - name
+        - symbol
+        - thumb
+
+    GainersLosers:
+      type: object
+      properties:
+        gainers:
+          type: array
+          items:
+            $ref: "#/components/schemas/CoinMarket"
+        losers:
+          type: array
+          items:
+            $ref: "#/components/schemas/CoinMarket"
+      required:
+        - gainers
+        - losers
+
+    CoinDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        name:
+          type: string
+        image:
+          type: object
+          properties:
+            thumb:
+              type: string
+            small:
+              type: string
+            large:
+              type: string
+          required:
+            - thumb
+            - small
+            - large
+        market_cap_rank:
+          type: ["integer", "null"]
+        description:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        links:
+          type: object
+          properties:
+            homepage:
+              type: array
+              items:
+                type: string
+            repos_url:
+              type: object
+              properties:
+                github:
+                  type: array
+                  items:
+                    type: string
+              required:
+                - github
+            twitter_screen_name:
+              type: ["string", "null"]
+            subreddit_url:
+              type: ["string", "null"]
+          required:
+            - homepage
+            - repos_url
+        market_data:
+          type: object
+          properties:
+            current_price:
+              type: object
+              additionalProperties:
+                type: number
+            market_cap:
+              type: object
+              additionalProperties:
+                type: number
+            total_volume:
+              type: object
+              additionalProperties:
+                type: number
+            high_24h:
+              type: object
+              additionalProperties:
+                type: number
+            low_24h:
+              type: object
+              additionalProperties:
+                type: number
+            price_change_percentage_24h:
+              type: ["number", "null"]
+            price_change_percentage_7d:
+              type: ["number", "null"]
+            price_change_percentage_30d:
+              type: ["number", "null"]
+            price_change_percentage_1y:
+              type: ["number", "null"]
+            circulating_supply:
+              type: ["number", "null"]
+            total_supply:
+              type: ["number", "null"]
+            max_supply:
+              type: ["number", "null"]
+            ath:
+              type: object
+              additionalProperties:
+                type: number
+            atl:
+              type: object
+              additionalProperties:
+                type: number
+          required:
+            - current_price
+            - market_cap
+            - total_volume
+        developer_data:
+          type: object
+          properties:
+            stars:
+              type: ["integer", "null"]
+            forks:
+              type: ["integer", "null"]
+            pull_requests_merged:
+              type: ["integer", "null"]
+            commit_count_4_weeks:
+              type: ["integer", "null"]
+          required: []
+        community_data:
+          type: object
+          properties:
+            twitter_followers:
+              type: ["integer", "null"]
+            reddit_subscribers:
+              type: ["integer", "null"]
+          required: []
+      required:
+        - id
+        - symbol
+        - name
+        - image
+        - description
+        - categories
+        - links
+        - market_data
+
+    CoinHistory:
+      type: object
+      properties:
+        prices:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+        market_caps:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+        total_volumes:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+      required:
+        - prices
+        - market_caps
+        - total_volumes
+
+    OhlcCandle:
+      type: object
+      properties:
+        time:
+          type: integer
+        open:
+          type: number
+        high:
+          type: number
+        low:
+          type: number
+        close:
+          type: number
+      required:
+        - time
+        - open
+        - high
+        - low
+        - close
+
+    Holding:
+      type: object
+      properties:
+        id:
+          type: integer
+        coin_id:
+          type: string
+        coin_name:
+          type: string
+        coin_symbol:
+          type: string
+        coin_image:
+          type: string
+        quantity:
+          type: number
+        purchase_price:
+          type: number
+        purchase_date:
+          type: ["string", "null"]
+        fees:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+        created_at:
+          type: string
+      required:
+        - id
+        - coin_id
+        - coin_name
+        - coin_symbol
+        - coin_image
+        - quantity
+        - purchase_price
+        - created_at
+
+    HoldingInput:
+      type: object
+      properties:
+        coin_id:
+          type: string
+        coin_name:
+          type: string
+        coin_symbol:
+          type: string
+        coin_image:
+          type: string
+        quantity:
+          type: number
+        purchase_price:
+          type: number
+        purchase_date:
+          type: ["string", "null"]
+        fees:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+      required:
+        - coin_id
+        - coin_name
+        - coin_symbol
+        - coin_image
+        - quantity
+        - purchase_price
+
+    HoldingUpdate:
+      type: object
+      properties:
+        quantity:
+          type: number
+        purchase_price:
+          type: number
+        purchase_date:
+          type: ["string", "null"]
+        fees:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+
+    PortfolioSummary:
+      type: object
+      properties:
+        total_value:
+          type: number
+        total_invested:
+          type: number
+        total_pnl:
+          type: number
+        total_pnl_percentage:
+          type: number
+        day_pnl:
+          type: number
+        day_pnl_percentage:
+          type: number
+        holdings_count:
+          type: integer
+        best_performer:
+          type: ["object", "null"]
+          properties:
+            coin_id:
+              type: string
+            coin_name:
+              type: string
+            pnl_percentage:
+              type: number
+          required:
+            - coin_id
+            - coin_name
+            - pnl_percentage
+        worst_performer:
+          type: ["object", "null"]
+          properties:
+            coin_id:
+              type: string
+            coin_name:
+              type: string
+            pnl_percentage:
+              type: number
+          required:
+            - coin_id
+            - coin_name
+            - pnl_percentage
+        holdings:
+          type: array
+          items:
+            $ref: "#/components/schemas/HoldingWithValue"
+      required:
+        - total_value
+        - total_invested
+        - total_pnl
+        - total_pnl_percentage
+        - day_pnl
+        - day_pnl_percentage
+        - holdings_count
+        - holdings
+
+    HoldingWithValue:
+      type: object
+      properties:
+        id:
+          type: integer
+        coin_id:
+          type: string
+        coin_name:
+          type: string
+        coin_symbol:
+          type: string
+        coin_image:
+          type: string
+        quantity:
+          type: number
+        purchase_price:
+          type: number
+        current_price:
+          type: number
+        current_value:
+          type: number
+        cost_basis:
+          type: number
+        pnl:
+          type: number
+        pnl_percentage:
+          type: number
+        allocation_percentage:
+          type: number
+        purchase_date:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+      required:
+        - id
+        - coin_id
+        - coin_name
+        - coin_symbol
+        - coin_image
+        - quantity
+        - purchase_price
+        - current_price
+        - current_value
+        - cost_basis
+        - pnl
+        - pnl_percentage
+        - allocation_percentage
+
+    WatchlistItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        coin_id:
+          type: string
+        coin_name:
+          type: string
+        coin_symbol:
+          type: string
+        coin_image:
+          type: string
+        added_at:
+          type: string
+      required:
+        - id
+        - coin_id
+        - coin_name
+        - coin_symbol
+        - coin_image
+        - added_at
+
+    WatchlistInput:
+      type: object
+      properties:
+        coin_id:
+          type: string
+        coin_name:
+          type: string
+        coin_symbol:
+          type: string
+        coin_image:
+          type: string
+      required:
+        - coin_id
+        - coin_name
+        - coin_symbol
+        - coin_image
+
+    CoinInsights:
+      type: object
+      properties:
+        coin_id:
+          type: string
+        sentiment:
+          type: string
+          enum: [bullish, bearish, neutral]
+        confidence:
+          type: integer
+        risk_score:
+          type: integer
+        trend:
+          type: string
+        momentum:
+          type: string
+        support_level:
+          type: number
+        resistance_level:
+          type: number
+        suggested_action:
+          type: string
+          enum: [buy, hold, sell, wait]
+        summary:
+          type: string
+        volume_analysis:
+          type: string
+        volatility:
+          type: string
+        technical_signals:
+          type: array
+          items:
+            type: object
+            properties:
+              indicator:
+                type: string
+              signal:
+                type: string
+              value:
+                type: string
+            required:
+              - indicator
+              - signal
+              - value
+      required:
+        - coin_id
+        - sentiment
+        - confidence
+        - risk_score
+        - trend
+        - momentum
+        - support_level
+        - resistance_level
+        - suggested_action
+        - summary
+        - volume_analysis
+        - volatility
+        - technical_signals
+
+    NewsArticle:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        url:
+          type: string
+        image_url:
+          type: ["string", "null"]
+        source:
+          type: string
+        published_at:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - title
+        - body
+        - url
+        - source
+        - published_at
+        - categories
+        - tags
