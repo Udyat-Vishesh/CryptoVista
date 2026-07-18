@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "FBheDoUkVYm3JDGFI0_Ay"
+uri = "file://.local/outputs/Crypto-Vista.pptx"
+type = "slides"
+title = "Crypto Vista.pptx"

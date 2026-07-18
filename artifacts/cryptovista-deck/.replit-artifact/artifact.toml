@@ -1,0 +1,27 @@
+kind = "slides"
+previewPath = "/cryptovista-deck/"
+title = "CryptoVista Pitch Deck"
+version = "1.0.0"
+id = "artifacts/cryptovista-deck"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/cryptovista-deck/" ]
+localPort = 26253
+
+[services.development]
+run = "pnpm --filter @workspace/cryptovista-deck run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cryptovista-deck", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/cryptovista-deck/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26253"
+BASE_PATH = "/cryptovista-deck/"
