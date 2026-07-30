@@ -1,14 +1,30 @@
 import { Router } from "express";
+import { cache, TTL } from "../lib/cache";
 
 const router = Router();
 
 const COINGECKO_BASE = "https://api.coingecko.com/api/v3";
 
-async function cgFetch(path: string) {
+async function cgFetch(path: string, cacheKey: string, ttlMs: number) {
+  // Return fresh cache if available
+  const fresh = cache.get<any>(cacheKey);
+  if (fresh !== undefined) return fresh;
+
   const url = `${COINGECKO_BASE}${path}`;
   const res = await fetch(url, { headers: { Accept: "application/json" } });
+
+  if (res.status === 429) {
+    // Rate limited — serve stale if we have it
+    const stale = cache.getStale<any>(cacheKey);
+    if (stale !== undefined) return stale;
+    throw new Error(`CoinGecko error 429: ${path}`);
+  }
+
   if (!res.ok) throw new Error(`CoinGecko error ${res.status}: ${path}`);
-  return res.json();
+
+  const data = await res.json();
+  cache.set(cacheKey, data, ttlMs);
+  return data;
 }
 
 function qs(params: Record<string, any>): string {
@@ -42,7 +58,9 @@ router.get("/markets", async (req, res) => {
     };
     if (category) params.category = category;
 
-    const data = await cgFetch(`/coins/markets${qs(params)}`);
+    const qStr = qs(params);
+    const key = `markets${qStr}`;
+    const data = await cgFetch(`/coins/markets${qStr}`, key, TTL.MARKETS);
     res.json(data);
   } catch (err) {
     req.log.error({ err }, "Failed to fetch coin markets");
@@ -55,7 +73,8 @@ router.get("/search", async (req, res) => {
   try {
     const { q } = req.query as { q: string };
     if (!q) return res.json([]);
-    const data = await cgFetch(`/search${qs({ query: q })}`);
+    const qStr = qs({ query: q });
+    const data = await cgFetch(`/search${qStr}`, `search:${q}`, TTL.SEARCH);
     res.json(data.coins ?? []);
   } catch (err) {
     req.log.error({ err }, "Failed to search coins");
@@ -67,15 +86,18 @@ router.get("/search", async (req, res) => {
 router.get("/top-gainers-losers", async (req, res) => {
   try {
     const { vs_currency = "usd" } = req.query as Record<string, string>;
+    const qStr = qs({
+      vs_currency,
+      order: "market_cap_desc",
+      per_page: 100,
+      page: 1,
+      sparkline: false,
+      price_change_percentage: "24h",
+    });
     const data = await cgFetch(
-      `/coins/markets${qs({
-        vs_currency,
-        order: "market_cap_desc",
-        per_page: 100,
-        page: 1,
-        sparkline: false,
-        price_change_percentage: "24h",
-      })}`
+      `/coins/markets${qStr}`,
+      `gainers:${vs_currency}`,
+      TTL.GAINERS
     );
     const sorted = [...data].sort(
       (a: any, b: any) =>
@@ -95,15 +117,14 @@ router.get("/top-gainers-losers", async (req, res) => {
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const data = await cgFetch(
-      `/coins/${id}${qs({
-        localization: false,
-        tickers: false,
-        market_data: true,
-        community_data: true,
-        developer_data: true,
-      })}`
-    );
+    const qStr = qs({
+      localization: false,
+      tickers: false,
+      market_data: true,
+      community_data: true,
+      developer_data: true,
+    });
+    const data = await cgFetch(`/coins/${id}${qStr}`, `coin:${id}`, TTL.COIN);
     res.json({
       id: data.id,
       symbol: data.symbol,
@@ -133,6 +154,7 @@ router.get("/:id", async (req, res) => {
         max_supply: data.market_data?.max_supply ?? null,
         ath: data.market_data?.ath ?? {},
         atl: data.market_data?.atl ?? {},
+        ath_change_percentage: data.market_data?.ath_change_percentage ?? {},
       },
       developer_data: {
         stars: data.developer_data?.stars ?? null,
@@ -159,7 +181,13 @@ router.get("/:id/history/:days", async (req, res) => {
     const interval = days === "1" ? "hourly" : days === "max" ? "daily" : undefined;
     const params: Record<string, any> = { vs_currency, days };
     if (interval) params.interval = interval;
-    const data = await cgFetch(`/coins/${id}/market_chart${qs(params)}`);
+    const qStr = qs(params);
+    const ttl = days === "1" ? TTL.HISTORY_1D : TTL.HISTORY;
+    const data = await cgFetch(
+      `/coins/${id}/market_chart${qStr}`,
+      `history:${id}:${days}:${vs_currency}`,
+      ttl
+    );
     res.json(data);
   } catch (err) {
     req.log.error({ err }, "Failed to fetch coin history");
@@ -172,10 +200,12 @@ router.get("/:id/ohlc/:days", async (req, res) => {
   try {
     const { id, days } = req.params;
     const vs_currency = (req.query.vs_currency as string) || "usd";
+    const qStr = qs({ vs_currency, days });
     const data = await cgFetch(
-      `/coins/${id}/ohlc${qs({ vs_currency, days })}`
+      `/coins/${id}/ohlc${qStr}`,
+      `ohlc:${id}:${days}:${vs_currency}`,
+      TTL.OHLC
     );
-    // CoinGecko returns [timestamp, open, high, low, close]
     const candles = (data ?? []).map((c: number[]) => ({
       time: Math.floor(c[0] / 1000),
       open: c[1],

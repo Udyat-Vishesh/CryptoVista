@@ -1,23 +1,34 @@
 import { Router } from "express";
-import { logger } from "../lib/logger";
+import { cache, TTL } from "../lib/cache";
 
 const router = Router();
 
 const COINGECKO_BASE = "https://api.coingecko.com/api/v3";
 
-async function cgFetch(path: string) {
+async function cgFetch(path: string, cacheKey: string, ttlMs: number) {
+  const fresh = cache.get<any>(cacheKey);
+  if (fresh !== undefined) return fresh;
+
   const url = `${COINGECKO_BASE}${path}`;
-  const res = await fetch(url, {
-    headers: { Accept: "application/json" },
-  });
+  const res = await fetch(url, { headers: { Accept: "application/json" } });
+
+  if (res.status === 429) {
+    const stale = cache.getStale<any>(cacheKey);
+    if (stale !== undefined) return stale;
+    throw new Error(`CoinGecko error 429: ${path}`);
+  }
+
   if (!res.ok) throw new Error(`CoinGecko error ${res.status}: ${path}`);
-  return res.json();
+
+  const data = await res.json();
+  cache.set(cacheKey, data, ttlMs);
+  return data;
 }
 
 // GET /api/market/global
 router.get("/global", async (req, res) => {
   try {
-    const data = await cgFetch("/global");
+    const data = await cgFetch("/global", "market:global", TTL.GLOBAL);
     const d = data.data;
     res.json({
       total_market_cap_usd: d.total_market_cap?.usd ?? 0,
@@ -36,7 +47,7 @@ router.get("/global", async (req, res) => {
 // GET /api/market/trending
 router.get("/trending", async (req, res) => {
   try {
-    const data = await cgFetch("/search/trending");
+    const data = await cgFetch("/search/trending", "market:trending", TTL.TRENDING);
     const coins = (data.coins ?? []).map((item: any) => {
       const c = item.item;
       return {
@@ -47,7 +58,12 @@ router.get("/trending", async (req, res) => {
         thumb: c.thumb,
         price_btc: c.price_btc ?? 0,
         price_change_percentage_24h: c.data?.price_change_percentage_24h?.usd ?? null,
-        current_price_usd: c.data?.price != null ? (typeof c.data.price === 'number' ? c.data.price : parseFloat(String(c.data.price).replace(/[^0-9.]/g, ""))) : null,
+        current_price_usd:
+          c.data?.price != null
+            ? typeof c.data.price === "number"
+              ? c.data.price
+              : parseFloat(String(c.data.price).replace(/[^0-9.]/g, ""))
+            : null,
       };
     });
     res.json(coins);
@@ -60,7 +76,10 @@ router.get("/trending", async (req, res) => {
 // GET /api/market/fear-greed
 router.get("/fear-greed", async (req, res) => {
   try {
-    // Use alternative.me API for fear & greed
+    const cacheKey = "market:fear-greed";
+    const cached = cache.get<any>(cacheKey);
+    if (cached) return res.json(cached);
+
     const r = await fetch("https://api.alternative.me/fng/?limit=30");
     if (!r.ok) throw new Error("Failed to fetch fear & greed");
     const data = await r.json();
@@ -71,15 +90,16 @@ router.get("/fear-greed", async (req, res) => {
       value_classification: item.value_classification,
       timestamp: new Date(parseInt(item.timestamp) * 1000).toISOString(),
     }));
-    res.json({
+    const result = {
       value: parseInt(current.value),
       value_classification: current.value_classification,
       timestamp: new Date(parseInt(current.timestamp) * 1000).toISOString(),
       history,
-    });
+    };
+    cache.set(cacheKey, result, TTL.GLOBAL);
+    res.json(result);
   } catch (err) {
     req.log.error({ err }, "Failed to fetch fear & greed");
-    // Return mock data as fallback
     res.json({
       value: 52,
       value_classification: "Neutral",
