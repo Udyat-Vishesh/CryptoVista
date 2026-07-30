@@ -140,6 +140,13 @@ export default function CoinDetail() {
         </div>
 
         <div className="flex gap-3">
+          <Button
+            variant="outline"
+            onClick={() => window.open(`https://www.tradingview.com/symbols/${coin.symbol.toUpperCase()}USD/`, '_blank', 'noopener,noreferrer')}
+          >
+            <BarChart2 className="w-4 h-4 mr-2" />
+            TradingView
+          </Button>
           <Button 
             variant={isWatchlisted ? "secondary" : "outline"} 
             onClick={handleWatchlistToggle}

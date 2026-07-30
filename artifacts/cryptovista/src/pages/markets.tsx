@@ -44,7 +44,7 @@ export default function Markets() {
   const [category, setCategory] = useState<string>('all');
   const [search, setSearch] = useState('');
 
-  const { data: markets, isLoading, isError } = useGetCoinsMarkets(
+  const { data: markets, isLoading, isError, dataUpdatedAt } = useGetCoinsMarkets(
     { 
       vs_currency: currency.toLowerCase(),
       page,
@@ -55,7 +55,8 @@ export default function Markets() {
     { 
       query: { 
         keepPreviousData: true,
-        refetchOnWindowFocus: false
+        refetchOnWindowFocus: false,
+        refetchInterval: 30_000
       } 
     }
   );
@@ -120,7 +121,15 @@ export default function Markets() {
               <TableHead className="text-right">7d %</TableHead>
               <TableHead className="text-right hidden md:table-cell">Market Cap</TableHead>
               <TableHead className="text-right hidden lg:table-cell">Volume (24h)</TableHead>
-              <TableHead className="text-right w-[140px] pr-8">Last 7 Days</TableHead>
+              <TableHead className="text-right w-[140px] pr-8">
+                <span className="flex items-center justify-end gap-1.5">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
+                  </span>
+                  Live · 7D
+                </span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
