@@ -1,29 +1,8 @@
 import { Router } from "express";
 import { cache, TTL } from "../lib/cache";
+import { cgFetch } from "../lib/cgQueue";
 
 const router = Router();
-
-const COINGECKO_BASE = "https://api.coingecko.com/api/v3";
-
-async function cgFetch(path: string, cacheKey: string, ttlMs: number) {
-  const fresh = cache.get<any>(cacheKey);
-  if (fresh !== undefined) return fresh;
-
-  const url = `${COINGECKO_BASE}${path}`;
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
-
-  if (res.status === 429) {
-    const stale = cache.getStale<any>(cacheKey);
-    if (stale !== undefined) return stale;
-    throw new Error(`CoinGecko error 429: ${path}`);
-  }
-
-  if (!res.ok) throw new Error(`CoinGecko error ${res.status}: ${path}`);
-
-  const data = await res.json();
-  cache.set(cacheKey, data, ttlMs);
-  return data;
-}
 
 // GET /api/market/global
 router.get("/global", async (req, res) => {

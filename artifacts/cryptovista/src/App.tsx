@@ -17,6 +17,7 @@ import News from '@/pages/news';
 import AIAssistant from '@/pages/ai-assistant';
 import Glossary from '@/pages/glossary';
 import Settings from '@/pages/settings';
+import Trading from '@/pages/trading';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +42,7 @@ function Router() {
         <Route path="/news" component={News} />
         <Route path="/ai-assistant" component={AIAssistant} />
         <Route path="/glossary" component={Glossary} />
+        <Route path="/trading" component={Trading} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

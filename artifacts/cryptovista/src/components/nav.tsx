@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useSearchCoins } from '@workspace/api-client-react';
-import { Search, Menu, Moon, Sun, Settings, TrendingUp, Wallet, Star, BarChart2, BookOpen, MessageSquare, Newspaper, X } from 'lucide-react';
+import { Search, Menu, Moon, Sun, Settings, TrendingUp, Wallet, Star, BarChart2, BookOpen, MessageSquare, Newspaper, X, Zap } from 'lucide-react';
 import { useTheme } from './theme-provider';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { Button } from './ui/button';
@@ -88,6 +88,7 @@ export function Navbar() {
 
   const links = [
     { href: '/markets', label: 'Markets', icon: BarChart2 },
+    { href: '/trading', label: 'Trading', icon: Zap },
     { href: '/portfolio', label: 'Portfolio', icon: Wallet },
     { href: '/watchlist', label: 'Watchlist', icon: Star },
     { href: '/compare', label: 'Compare', icon: TrendingUp },
