@@ -18,6 +18,7 @@ import AIAssistant from '@/pages/ai-assistant';
 import Glossary from '@/pages/glossary';
 import Settings from '@/pages/settings';
 import Trading from '@/pages/trading';
+import FundedChallenges from '@/pages/funded-challenges';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,6 +44,7 @@ function Router() {
         <Route path="/ai-assistant" component={AIAssistant} />
         <Route path="/glossary" component={Glossary} />
         <Route path="/trading" component={Trading} />
+        <Route path="/funded-challenges" component={FundedChallenges} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

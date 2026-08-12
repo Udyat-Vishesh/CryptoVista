@@ -6,6 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './authorizationSessionHeaderParameter';
+export * from './authUser';
+export * from './authUserEnvelope';
+export * from './beginBrowserLoginParams';
 export * from './coinDetail';
 export * from './coinDetailCommunityData';
 export * from './coinDetailDeveloperData';
@@ -28,6 +32,7 @@ export * from './coinInsightsTechnicalSignalsItem';
 export * from './coinMarket';
 export * from './coinMarketSparklineIn7d';
 export * from './coinSearchResult';
+export * from './errorEnvelope';
 export * from './fearGreed';
 export * from './fearGreedHistoryItem';
 export * from './gainersLosers';
@@ -35,11 +40,16 @@ export * from './getCoinsMarketsParams';
 export * from './getNewsParams';
 export * from './getTopGainersLosersParams';
 export * from './globalMarket';
+export * from './handleBrowserLoginCallbackParams';
 export * from './healthStatus';
 export * from './holding';
 export * from './holdingInput';
 export * from './holdingUpdate';
 export * from './holdingWithValue';
+export * from './logoutBrowserSessionParams';
+export * from './logoutSuccess';
+export * from './mobileTokenExchangeRequest';
+export * from './mobileTokenExchangeSuccess';
 export * from './newsArticle';
 export * from './ohlcCandle';
 export * from './portfolioSummary';

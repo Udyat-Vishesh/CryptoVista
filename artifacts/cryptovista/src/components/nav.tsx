@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useSearchCoins } from '@workspace/api-client-react';
-import { Search, Menu, Moon, Sun, Settings, TrendingUp, Wallet, Star, BarChart2, BookOpen, MessageSquare, Newspaper, X, Zap } from 'lucide-react';
+import { Search, Menu, Moon, Sun, Settings, TrendingUp, Wallet, Star, BarChart2, BookOpen, MessageSquare, Newspaper, X, Zap, Trophy } from 'lucide-react';
 import { useTheme } from './theme-provider';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { Button } from './ui/button';
@@ -95,6 +95,7 @@ export function Navbar() {
     { href: '/news', label: 'News', icon: Newspaper },
     { href: '/ai-assistant', label: 'AI Insights', icon: MessageSquare },
     { href: '/glossary', label: 'Glossary', icon: BookOpen },
+    { href: '/funded-challenges', label: 'Funded Challenges', icon: Trophy },
   ];
 
   return (
